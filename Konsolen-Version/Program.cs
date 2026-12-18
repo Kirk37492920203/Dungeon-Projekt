@@ -1,0 +1,212 @@
+Random rnd = new Random();
+
+int leben = 30;
+int maxLeben = 30;
+int angriff = 5;
+int gold = 0;
+int traenke = 2;
+int level = 1;
+int xp = 0;
+int raum = 0;
+int gegnerStaerke = 0;
+string modusName = "Normal";
+
+Console.ForegroundColor = ConsoleColor.DarkYellow;
+Console.WriteLine("=== DUNGEON ===");
+Console.ResetColor();
+
+Console.WriteLine();
+Console.WriteLine("Wähle den Schwierigkeitsgrad:");
+Console.ForegroundColor = ConsoleColor.Green;
+Console.WriteLine("1 = Leicht");
+Console.ForegroundColor = ConsoleColor.Yellow;
+Console.WriteLine("2 = Normal");
+Console.ForegroundColor = ConsoleColor.Red;
+Console.WriteLine("3 = Schwer");
+Console.ResetColor();
+string modus = Console.ReadLine();
+
+if (modus == "1")
+{
+    modusName = "Leicht";
+    leben = 40;
+    maxLeben = 40;
+    traenke = 4;
+    gegnerStaerke = -1;
+}
+else if (modus == "3")
+{
+    modusName = "Schwer";
+    leben = 25;
+    maxLeben = 25;
+    traenke = 1;
+    gegnerStaerke = 3;
+}
+
+Console.WriteLine("Modus: " + modusName);
+
+while (leben > 0)
+{
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("--- Raum " + raum + " ---");
+    Console.ResetColor();
+
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.Write("Leben: " + leben + "/" + maxLeben + "  ");
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.Write("Gold: " + gold + "  ");
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.Write("Tränke: " + traenke + "  ");
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("Level: " + level + "  (" + modusName + ")");
+    Console.ResetColor();
+
+    Console.WriteLine("1 = Weitergehen   2 = Trank trinken   3 = Beenden");
+    string wahl = Console.ReadLine();
+
+    if (wahl == "3")
+    {
+        break;
+    }
+
+    if (wahl == "2")
+    {
+        if (traenke > 0)
+        {
+            traenke = traenke - 1;
+            leben = leben + 15;
+            if (leben > maxLeben)
+            {
+                leben = maxLeben;
+            }
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Du trinkst einen Trank. Leben: " + leben);
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("Du hast keine Tränke!");
+            Console.ResetColor();
+        }
+    }
+
+    if (wahl == "1")
+    {
+        raum = raum + 1;
+        int ereignis = rnd.Next(1, 6);
+
+        if (ereignis == 1 || ereignis == 2)
+        {
+            string gegnerName = "Goblin";
+            int gegnerLeben = 12;
+            int gegnerAngriff = 5;
+
+            int welcherGegner = rnd.Next(1, 4);
+            if (welcherGegner == 1)
+            {
+                gegnerName = "Ratte";
+                gegnerLeben = 8;
+                gegnerAngriff = 3;
+            }
+            if (welcherGegner == 3)
+            {
+                gegnerName = "Skelett";
+                gegnerLeben = 18;
+                gegnerAngriff = 6;
+            }
+
+            gegnerLeben = gegnerLeben + gegnerStaerke * 2;
+            gegnerAngriff = gegnerAngriff + gegnerStaerke;
+
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Ein " + gegnerName + " greift an!");
+            Console.ResetColor();
+
+            while (gegnerLeben > 0 && leben > 0)
+            {
+                Console.WriteLine("Du: " + leben + " Leben   " + gegnerName + ": " + gegnerLeben + " Leben");
+                Console.ForegroundColor = ConsoleColor.DarkGray;
+                Console.WriteLine("Drücke Enter zum Angreifen");
+                Console.ResetColor();
+                Console.ReadLine();
+
+                int meinSchaden = rnd.Next(angriff - 2, angriff + 3);
+                gegnerLeben = gegnerLeben - meinSchaden;
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Du machst " + meinSchaden + " Schaden.");
+                Console.ResetColor();
+
+                if (gegnerLeben > 0)
+                {
+                    int gegnerSchaden = rnd.Next(1, gegnerAngriff + 1);
+                    leben = leben - gegnerSchaden;
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine(gegnerName + " macht " + gegnerSchaden + " Schaden.");
+                    Console.ResetColor();
+                }
+            }
+
+            if (leben > 0)
+            {
+                int beute = rnd.Next(3, 11);
+                gold = gold + beute;
+                xp = xp + 10;
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine("Gewonnen! +" + beute + " Gold, +10 XP");
+                Console.ResetColor();
+
+                if (xp >= level * 20)
+                {
+                    xp = 0;
+                    level = level + 1;
+                    maxLeben = maxLeben + 10;
+                    leben = maxLeben;
+                    angriff = angriff + 2;
+                    Console.ForegroundColor = ConsoleColor.Magenta;
+                    Console.WriteLine("*** LEVEL UP! Du bist jetzt Level " + level + " ***");
+                    Console.ResetColor();
+                }
+            }
+        }
+        else if (ereignis == 3)
+        {
+            int truhenGold = rnd.Next(5, 21);
+            gold = gold + truhenGold;
+            traenke = traenke + 1;
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("Eine Truhe! +" + truhenGold + " Gold und ein Heiltrank!");
+            Console.ResetColor();
+        }
+        else if (ereignis == 4)
+        {
+            int fallenSchaden = rnd.Next(3, 8) + gegnerStaerke;
+            leben = leben - fallenSchaden;
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Eine Falle! Du verlierst " + fallenSchaden + " Leben.");
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("Der Raum ist leer.");
+            Console.ResetColor();
+        }
+    }
+}
+
+Console.WriteLine();
+if (leben <= 0)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("DU BIST GESTORBEN!");
+}
+else
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("Du verlässt den Dungeon.");
+}
+Console.ResetColor();
+Console.WriteLine("Räume: " + raum + "  Gold: " + gold + "  Level: " + level + "  Modus: " + modusName);
+Console.ReadKey();
