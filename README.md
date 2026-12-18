@@ -4,6 +4,8 @@ Ein kleines Dungeon-Spiel in C#, das ich im Informatik-Unterricht programmiert h
 Man geht Raum für Raum durch einen Dungeon, kämpft gegen Gegner, sammelt Gold
 und muss am Ende in Raum 10 den Drachen besiegen.
 
+> 📓 Teil meiner [Lern-Periode 2](https://github.com/Kirk37492920203/Lernperiode-2). Dort ist auch mein Arbeitsjournal.
+
 ## 📁 Was ist wo?
 
 | Ordner | Inhalt |
